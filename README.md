@@ -206,6 +206,10 @@ Since noise in 2 is higher (1.00 against 0.75), we expect a noisier correction: 
 
 With higher $f_c$, we expect a faster offset compensation than 2. Both results 3 and 4 confirm to us the expectation; note, in 4, higher spikes due to higher Gaussian Noise standard deviation.
 
+| Test 4 and Test 5 |
+
+From the set values, we expect in 5 noisier correction than in 4, and a significant offset. It is relevant to notice the effect of a high $f_c$ (1.0675Hz in 5 against 0.4549Hz in 4)
+
 
 
 
