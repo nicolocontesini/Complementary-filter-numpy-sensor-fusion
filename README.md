@@ -196,7 +196,7 @@ In the simulation I'm going to choose the most suitable τ value according to th
 
 [RMSE6](images/RMSE6.png)
 
-###Results
+### Results
 
 Since noise in 2 is higher (1.00 against 0.75), we expect a noisier correction: in line with the expectation the comparison between the two lies in the quite noisier correction in 2.
 
