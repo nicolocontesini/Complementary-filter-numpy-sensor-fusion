@@ -204,7 +204,7 @@ With higher $f_c$ in 3, we expect a faster offset compensation than 2. Both resu
 
 From the set values, we expect in 5 noisier correction than in 4, and a significant offset. It is relevant to notice the effect of a high $f_c$ (1.0675Hz in 5 against 0.4549Hz in 4): the offset almost immediately reaches its max amplitude.  
 
-In test 6, the correction is not acceptable: due to a very low $f_c$ (the lowest in the simulation), noise is remarkably suppressed, but correction drifts away reaching 
+In test 6, the correction is not acceptable: due to a very low $f_c$ (the lowest in the simulation), noise is remarkably suppressed, but correction drifts away reaching an amplitude approximately 1.7X the ground truth.  
 
 
 
