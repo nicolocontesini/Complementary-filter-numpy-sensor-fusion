@@ -3,7 +3,7 @@ In this repository I will explore the main issue (noises) linked to signal acqui
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-The "noise" idea
+### The "noise" idea
 
 No measurement in practical application is totally aligned with a "clean" model of data acquirement. The term "noise" is used to describe these casual variations.   
 
@@ -18,7 +18,7 @@ Note: in our simulation, a Gaussian noise will be injected into a sinusoidal wav
 - the “Central Limit Theorem” states that the sum of a large number of independent random variables (as in this simulation) tends toward a Gaussian bell-curve distribution. [3]
 
 
-The Complementary Filter
+### The Complementary Filter
 
 A complementary filter is a quick and effective method for blending measurements from an accelerometer and a gyroscope to generate an estimate for orientation.
 
@@ -38,7 +38,7 @@ $$
 where k is a constant which expresses how “fast” B(tau) is growing to B_max, t stands for time since the filter started.
 Such specification is necessary because, in absence of this formula, the simulation would have lost the crucial detail of the offset: by simply adding B to the to the true angular velocity value, the growing offset would not be visible, since a graph plotting the measured velocity would only represent “true_speed” simply offset of a value B.
 
-Accelerometer
+## Accelerometer
 
 A 3D accelerometer estimates the tilt angles (pitch and roll) by measuring the projections of the gravity vector. For instance, pitch is computed as:
 
@@ -50,7 +50,7 @@ where "a" represents the acceleration measured along each respective axis (x, y,
 However, accelerometers are highly sensitive to high-frequency noise: mechanical vibrations and external forces temporarily add up to the gravity vector, instantly distorting the true angular measurement.
 For this analysis, I assume that the sensor is only affected from noises from the system’s vibrations, and any static bias has been previously calibrated to zero.
 
-Gyroscope
+## Gyroscope
 A 3D gyroscope is a sensor which measures the angular rate by applying the theory of the Coriolis effect, which refers to the force of inertia that acts on objects in motion in relation to a rotating frame.
 It is composed of a mass which, when experiences a force, causes a change in the value of capacitance which is then converted into an electrical signal proportional to the angular rate.
 The sensor estimates the value of delta_theta in a 3D space computing
@@ -69,14 +69,14 @@ In my code, I decided to consider a constantly generated Gaussian noise to simul
 
 omega_measured = true_speed + B + omega_noise.
 
-The weight α
+## The weight α
 
 The weight ("alpha", in the equation in the code) assigned to raw data is proportional to the level of accuracy expected from each sensor, considering both noise and offset (see above): for short time interval "tau", the algorithm expects higher reliability to the measurement from the gyroscope, since the accelerometer may detect high spikes in the change of pitch over time, due to the noise.
 
 Technically speaking, the filter “low passes” the accelerometer and “high passes” the gyroscope.
 Thanks to these two sources and weights, the filter can counterbalance the tendence to drift of the gyroscope and smooth eventual noise spikes detected from the accelerometer.
 
-The time constant τ
+## The time constant τ
 In a complementary filter, τ (tau) is the time constant that determines the cutoff frequency between the high-pass filter (for the gyroscope) and the low-pass filter (for the accelerometer). It represents the time scale (in seconds) at which the filter transitions from trusting the gyroscope to trusting the accelerometer. For events shorter than τ seconds, the filter relies mostly on the gyroscope to capture fast movements without vibration noise. For timescales longer than τ seconds, the filter relies on the accelerometer to correct for gyroscope drift.
 
 - Increasing τ (e.g., 1.0 s to 5.0 s): Trusts the gyroscope longer and rejects linear acceleration or mechanical vibrations more aggressively.Larger τ are preferable in sustained-accelerations systems (like a fast-moving drone or car), and a low-drift gyroscope.
@@ -127,8 +127,7 @@ The choice of τ depends on the environment the sensor is supposed to be used [5
 Due to the relationship between α and τ, a precise evaluation for τ is necessary. For example, using α = 0.98 at f = 50 Hz gives τ = 0.98 s; at f = 1 kHz it gives 0.049 s, resulting in very different behaviour. 
 
 
-
-RMSE 
+## RMSE 
 So as to get a visible report of different results obtained through different B_max and k-drift, I decided to make the program compute the RMSE (Root Mean Square Error) for each set of 40 values, where each value correspond to one measurement acquirement from the sensor. 
 The mean value corresponds to true_angle.
 This measure is an appropriate evaluation metric because it represents the standard deviation of the residuals. [3]
