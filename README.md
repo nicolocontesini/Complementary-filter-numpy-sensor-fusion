@@ -77,7 +77,7 @@ Technically speaking, the filter “low passes” the accelerometer and “high 
 Thanks to these two sources and weights, the filter can counterbalance the tendence to drift of the gyroscope and smooth eventual noise spikes detected from the accelerometer.
 
 The time constant τ
-In a complementary filter, τ (tau) is the time constant that determines the cutoff frequency between the high-pass filter (for the gyroscope) and the low-pass filter (for the accelerometer). It represents the time scale (in seconds) at which the filter transitions from trusting the gyroscope to trusting the accelerometer.For events shorter than τ seconds, the filter relies mostly on the gyroscope to capture fast movements without vibration noise. For timescales longer than τ seconds, the filter relies on the accelerometer to correct for gyroscope drift.
+In a complementary filter, τ (tau) is the time constant that determines the cutoff frequency between the high-pass filter (for the gyroscope) and the low-pass filter (for the accelerometer). It represents the time scale (in seconds) at which the filter transitions from trusting the gyroscope to trusting the accelerometer. For events shorter than τ seconds, the filter relies mostly on the gyroscope to capture fast movements without vibration noise. For timescales longer than τ seconds, the filter relies on the accelerometer to correct for gyroscope drift.
 
 - Increasing τ (e.g., 1.0 s to 5.0 s): Trusts the gyroscope longer and rejects linear acceleration or mechanical vibrations more aggressively.Larger τ are preferable in sustained-accelerations systems (like a fast-moving drone or car), and a low-drift gyroscope.
 
@@ -106,7 +106,13 @@ and
 f_c = \frac{1}{2\pi\tau}
 ```
 
-where f_c is the frequency at which the filter starts 
+where $f_c$ is the cutoff frequency.
+
+In a Complementary filter it plays a crucial role. Tuning the cutoff frequency effectively increases or decreases the bandwidth of the low-pass filter.
+
+- Increasing $f_c$ allows for faster offset compensation, at the cost of letting more high-frequency noise through.
+  
+- Conversely, lowering $f_c$ effectively suppresses noisy spikes, but results in a slower offset correction.
 
 
 The choice of τ depends on the environment the sensor is supposed to be used [5]:
@@ -190,7 +196,20 @@ In the simulation I'm going to choose the most suitable τ value according to th
 
 [RMSE6](images/RMSE6.png)
 
-Results
+###Results
+
+| Test 1 and Test 2 |
+
+Since noise in 2 is higher (1.00 against 0.75), we expect a noisier correction: in line with the expectation the comparison between the two lies in the quite noisier correction in 2.
+
+| Test 3 and Test 4 |
+
+With higher $f_c$, we expect a faster offset compensation than 2. Both results 3 and 4 confirm to us the expectation; note, in 4, higher spikes due to higher Gaussian Noise standard deviation.
+
+
+
+
+
 
 
 
