@@ -133,6 +133,7 @@ The mean value corresponds to true_angle.
 This measure is an appropriate evaluation metric because it represents the standard deviation of the residuals. [3]
 
 
+## Method and Simulation
 The following section is about the esteem and the comprehension of the filter accuracy, obtained through a mathematical abstraction and analysis. 
 My analysis is based both on the study of RMSE and graphs for different scenarios, each of them characterized by set weight (α), noise (mu/ omega_measured) and drift (B/ B_max).
 So as to provide a simple and clear representation of the filter mechanism, I wrote a program which simulates it.
