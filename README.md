@@ -1,19 +1,19 @@
 # A Complementary filter accuracy analysis 
-In this repository I will explore the main issue (noises) linked to signal acquirement and prove on a graph the effect of the Complementary filter. Starting from a sinusoidal wave to which an artificial Gaussian noise is applied, the project proves how the computationally inexpensive blending of sensor data (gyroscope and accelerometer) can rebuild a steady signal from a disturbed one. My objective is to visualise how the algorithm behaves in differents simulated scenarios, each of them determined by set bias and Gaussian Noise. For simplicity, I have chosen a 2D case, where we can imagine a drone flying.
+In this repository I will explore the main issue (noises) linked to signal acquirement and prove on a graph the effect of the complementary filter. Starting from a sinusoidal wave to which an artificial Gaussian noise is applied, the project proves how the computationally inexpensive blending of sensor data (gyroscope and accelerometer) can rebuild a steady signal from a disturbed one. My objective is to visualise how the algorithm behaves in differents simulated scenarios, each of them determined by set bias and Gaussian Noise. For simplicity, I have chosen a 2D case, where we can imagine a drone flying.
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ### The "noise" idea
 
-No measurement in practical application is totally aligned with a "clean" model of data acquirement. The term "noise" is used to describe these casual variations.   
+No measurement in practical application is totally aligned with a "clean" model of data acquirement. The term "noise" is used to describe these ranodm variations.   
 
-Note: in our simulation, a Gaussian noise will be injected into a sinusoidal wave. This kind of disturb is a mathematical model widely-used for simulation and tests:
+Note: in our simulation, a Gaussian noise will be injected into a sinusoidal wave. This kind of disturb is a mathematical model widely used for simulation and tests:
 
 - it closely mimics natural interferences, such as the noise produced by digital sensors or hardware fluctuations.
 
 - since it is based on a normal distribution, it is highly manageable to study, analyze, and implement in software.
 
-- its fluctuations are simply added to the lean signal, making it easier to implement algorithm able to eliminate it.
+- its fluctuations are simply added to the clean signal, making it easier to implement algorithm able to eliminate it.
 
 - the “Central Limit Theorem” states that the sum of a large number of independent random variables (as in this simulation) tends toward a Gaussian bell-curve distribution. [3]
 
@@ -24,19 +24,19 @@ A complementary filter is a quick and effective method for blending measurements
 
 The filter works assigning specific weights to the measurements provided by the two sensors, so as to [1]:
 
--	Smooth spikes measured from the accelerometer
+-	smooth high-frequency spikes measured from the accelerometer
   
--	Reduce the offset caused by the gyroscope drift
+-	mitigate gyroscopic drift.
   
 Before moving on a brief description of the two sensors considered for this simulation, consider the following statement, necessary to understand the conclusion drawn from each experiment.
 In the complementary filter, the value of Bias settles at a constant limit, called B_max, described by the following equation:
 
 $$
-B_{\max}= \frac{B[\tau]}{1 - e^{-k_{\text{drift}} \cdot t}}
+B(t) = B_{\max}\left(1 - e^{-k_{\text{drift}} \cdot t}\right)
 $$
 
-where k is a constant which expresses how “fast” B(tau) is growing to B_max, t stands for time since the filter started.
-Such specification is necessary because, in absence of this formula, the simulation would have lost the crucial detail of the offset: by simply adding B to the to the true angular velocity value, the growing offset would not be visible, since a graph plotting the measured velocity would only represent “true_speed” simply offset of a value B.
+where k is a constant which expresses the rate at which $B(t)$ approaches $B_{\max}$, $t$ stands for time since the filter started.
+Such specification is necessary because, in absence of this formula, the simulation would have lost the crucial detail of the offset: by simply adding B to the true angular velocity value, the growing offset would not be visible, since a graph plotting the measured velocity would only represent the true angular velocity simply offset by a value $B$.
 
 ## Accelerometer
 
@@ -46,20 +46,21 @@ $$
 \theta = \arctan\left( \frac{a_x}{\sqrt{a_y^2 + a_z^2}} \right)
 $$
 
-where "a" represents the acceleration measured along each respective axis (x, y, z). [1]
-However, accelerometers are highly sensitive to high-frequency noise: mechanical vibrations and external forces temporarily add up to the gravity vector, instantly distorting the true angular measurement.
-For this analysis, I assume that the sensor is only affected from noises from the system’s vibrations, and any static bias has been previously calibrated to zero.
+where $a$ represents the acceleration measured along each respective axis ($a_x, a_y, a_z$). [1] 
+
+However, accelerometers are highly sensitive to high-frequency noise: mechanical vibrations and external forces temporarily add up to the gravitational acceleration vector, instantly distorting the true angular measurement.
+For this analysis, I assume that the sensor is only affected affected by noise from the system’s vibrations, and any static bias has been previously calibrated to zero.
 
 ## Gyroscope
-A 3D gyroscope is a sensor which measures the angular rate by applying the theory of the Coriolis effect, which refers to the force of inertia that acts on objects in motion in relation to a rotating frame.
-It is composed of a mass which, when experiences a force, causes a change in the value of capacitance which is then converted into an electrical signal proportional to the angular rate.
-The sensor estimates the value of delta_theta in a 3D space computing
+A 3D gyroscope is a sensor that measures the angular rate by applying the theory of the Coriolis effect, which refers to the force of inertia that acts on objects in motion in relation to a rotating frame.
+It is composed of a mass which, when experiences a force, causes a change in capacitance which is then converted into an electrical signal proportional to the angular rate.
+The sensor estimates the value of $\Delta\theta$ in a 3D space computing
 
 $$
 \Delta\theta = \omega \cdot dt
 $$
 
-where omega must not be intended as the real delta_theta / delta_t, since offset (B) and micro-vibrations (mu) occur:
+where omega must not be intended as the real $\Delta\theta / \Delta t$, since offset ($B$) and micro-vibrations ($mu$) occur:
 
 $$
 \omega = \omega_{\text{real}} + B + \mu
@@ -67,21 +68,23 @@ $$
 
 In my code, I decided to consider a constantly generated Gaussian noise to simulate disturbs such as micro-vibrations :
 
-omega_measured = true_speed + B + omega_noise.
+$$
+\omega_{\text{measured}} = \omega_{\text{true}} + B + \omega_{\text{noise}}
+$$
 
 ## The weight α
 
-The weight ("alpha", in the equation in the code) assigned to raw data is proportional to the level of accuracy expected from each sensor, considering both noise and offset (see above): for short time interval "tau", the algorithm expects higher reliability to the measurement from the gyroscope, since the accelerometer may detect high spikes in the change of pitch over time, due to the noise.
+The weight ($\alpha$) assigned to raw data is proportional to the level of accuracy expected from each sensor, considering both noise and offset (see above): for short time intervals $\tau$, the algorithm assigns higher reliability to the measurement from the gyroscope, since the accelerometer may detect high spikes in the change of pitch over time, due to noise.
 
-Technically speaking, the filter “low passes” the accelerometer and “high passes” the gyroscope.
-Thanks to these two sources and weights, the filter can counterbalance the tendence to drift of the gyroscope and smooth eventual noise spikes detected from the accelerometer.
+Technically speaking, the algorithm applies a low-pass filter to the accelerometer and a high-pass filter to the gyroscope.
+Thanks to these two sources and weights, the filter can counterbalances the gyroscope's tendency to drift and smoothes potential noise spikes detected from the accelerometer.
 
 ## The time constant τ
-In a complementary filter, τ (tau) is the time constant that determines the cutoff frequency between the high-pass filter (for the gyroscope) and the low-pass filter (for the accelerometer). It represents the time scale (in seconds) at which the filter transitions from trusting the gyroscope to trusting the accelerometer. For events shorter than τ seconds, the filter relies mostly on the gyroscope to capture fast movements without vibration noise. For timescales longer than τ seconds, the filter relies on the accelerometer to correct for gyroscope drift.
+In a complementary filter, τ is the time constant that determines the cutoff frequency between the high-pass filter (for the gyroscope) and the low-pass filter (for the accelerometer). It represents the time scale (in seconds) at which the filter transitions from trusting the gyroscope to trusting the accelerometer. For events shorter than τ seconds, the filter relies mostly on the gyroscope to capture fast movements without vibration noise. For timescales longer than τ seconds, the filter relies on the accelerometer to correct for gyroscope drift.
 
-- Increasing τ (e.g., 1.0 s to 5.0 s): Trusts the gyroscope longer and rejects linear acceleration or mechanical vibrations more aggressively.Larger τ are preferable in sustained-accelerations systems (like a fast-moving drone or car), and a low-drift gyroscope.
+- Increasing τ (e.g., 1.0 s to 5.0 s): Trusts the gyroscope longer and rejects linear acceleration or mechanical vibrations more aggressively. Larger values of τ are preferable in sustained-acceleration systems (like a fast-moving drone or car), and a low-drift gyroscope.
 
-- Decreasing τ (e.g., 0.1 s to 0.5 s): Trusts the accelerometer more and corrects gyroscope drift faster.Smaller τ are preferable when the system operates in a relatively vibration-free environment, and gyroscope drifts quickly.
+- Decreasing τ (e.g., 0.1 s to 0.5 s): Trusts the accelerometer more and corrects gyroscope drift faster. Smaller values of τ are preferable when the system operates in a relatively vibration-free environment, and the gyroscope drifts quickly.
 
 
 ```math
@@ -108,45 +111,37 @@ f_c = \frac{1}{2\pi\tau}
 
 where $f_c$ is the cutoff frequency.
 
-In a Complementary filter it plays a crucial role. Tuning the cutoff frequency effectively increases or decreases the bandwidth of the low-pass filter.
+In a complementary filter, it plays a crucial role. Tuning the cutoff frequency effectively increases or decreases the bandwidth of the low-pass filter.
 
-- Increasing $f_c$ allows for faster offset compensation, at the cost of letting more high-frequency noise through.
+- Increasing $f_c$ provides faster offset correction (limiting drift buildup), at the cost of letting more high-frequency noise through.
   
-- Conversely, lowering $f_c$ effectively suppresses noisy spikes, but results in a slower offset correction.
+- Conversely, lowering $f_c$ effectively suppresses noisy spikes, but results in faster offset buildup.
 
 
-The choice of τ depends on the environment the sensor is supposed to be used [5]:
+The choice of τ depends on the environment in which the sensor is supposed to be used [5]:
 
-| Phenomenon | Prefers | Reason |
+| Phenomenon | Recommended $\tau$ | Reason |
 | :--- | :--- | :--- |
 | Gyro bias | Small $\tau$ | $b\tau = \Delta\theta_{\infty}$ |
 | Linear acceleration, bumps | Large $\tau$ | Disturbance lasts for a time; the filter averages for $\tau$ |
 | Vibrations | Large $\tau$ | Attenuation grows with $f \times \tau$ |
 
 
-Due to the relationship between α and τ, a precise evaluation for τ is necessary. For example, using α = 0.98 at f = 50 Hz gives τ = 0.98 s; at f = 1 kHz it gives 0.049 s, resulting in very different behaviour. 
+Due to the relationship between α and τ, a precise evaluation for τ is necessary. For example, using α = 0.98 at f = 50 Hz gives τ = $0.98\text{ s}$, at f = 1 kHz it gives $0.049\text{ s}$, resulting in very different behaviour. 
 
 
 ## RMSE 
-So as to get a visible report of different results obtained through different B_max and k-drift, I decided to make the program compute the RMSE (Root Mean Square Error) for each set of 40 values, where each value correspond to one measurement acquirement from the sensor. 
-The mean value corresponds to true_angle.
+So as to get a visible report of different results obtained through different B_max and k-drift, I decided to make the program compute the RMSE (Root Mean Square Error) for each set of 40 values, where each value corresponds to one measurement acquisition from the sensor. 
+The ground truth corresponds to the clean singnal.
 This measure is an appropriate evaluation metric because it represents the standard deviation of the residuals. [3]
 
 
 ## Method and Simulation
-The following section is about the esteem and the comprehension of the filter accuracy, obtained through a mathematical abstraction and analysis. 
+The following section focuses on the estimation and understanding of the filter's accuracy, obtained through a mathematical abstraction and analysis. 
 My analysis is based both on the study of RMSE and graphs for different scenarios, each of them characterized by set weight (α), noise (mu/ omega_measured) and drift (B/ B_max).
 So as to provide a simple and clear representation of the filter mechanism, I wrote a program which simulates it.
 
--	Just like the project objective, this simulation is built upon data acquired from a gyro and an accelerometer
-  
--	Np.random.normal function draws random sample values normally distributed around a certain mean value. To get the most realistic value possible, according to the sensitivity toward vibrations (causes of random spikes in the  measurement), I set higher spread for the accelerometer (np.random.normal(3.0, 1)). The specific value and spread (3.0 and 1) means that the moving system actually does not experience any change in heading (3.0 degrees).
-  
--	Consequently, the angular speed (degree/second) mean has been set to 0.0.
-  
--	For clarity and simplicity, a “complementary angle” value is set to 3.00 degree: it corresponds to the first one obtained.
-  
--	The program computes these values inside the filter equation, and outputs the resulting angle.
+The np.random.normal function draws random samples from a normal distribution around a specified mean. To realistically simulate the accelerometer's sensitivity to vibrations (which cause random measurement spikes), I set a relatively high standard deviation (np.random.normal(3.0, 1)). Setting the mean to $3.0^\circ$ with a spread of $1^\circ$ models a static system held at a constant tilt angle of $3.0^\circ$, ensuring that any fluctuations around this baseline are purely induced by noise.
 
 As a first take, make reference to the table below
 
@@ -162,9 +157,9 @@ As a first take, make reference to the table below
 
   
 The following report shows the results obtained at different set values (I focused on alpha and drift). 
-Note: α, representing the weight assigned to the two sensors, is usually a value that fluctuates between 0.90 and 0.99, causing the “complementary one” going from 0.04 and 0.01 (1-0.96 = 0.04; 1-0.97 = 0.03).
+Note: α, representing the weight assigned to the two sensors, is usually a value that fluctuates between 0.90 and 0.99, causing the “complementary one” going from 0.10 and 0.01.
 
-In the simulation I'm going to choose the most suitable τ value according to the differfent scenarios (each of them determined by set B_max and Gaussian Noise)
+In the simulation I'm going to choose the most suitable τ value according to the differfent scenarios (each of them determined by set B_max and Gaussian noise)
 
 ### B_max = 0.05 °/s , noise = (0.0, 0.75), τ = 1.00 s (α = 0,990)
 [Comparison1](images/comparison1.png)
@@ -198,13 +193,15 @@ In the simulation I'm going to choose the most suitable τ value according to th
 
 ### Results
 
-Since noise in 2 is higher (1.00 against 0.75), we expect a noisier correction: in line with the expectation the comparison between the two lies in the quite noisier correction in 2.
+Since in test 2 the noise is higher (1.00 against 0.75), we expect a noisier correction: in line with the expectation, the difference between the two lies in the noticeably noisier correction in 2.
 
-With higher $f_c$ in 3, we expect a faster offset compensation than 2. Both results 3 and 4 confirm to us the expectation; note, in 4, higher spikes due to higher Gaussian Noise standard deviation.
+With higher $f_c$ in 3, we expect a faster offset compensation than in test 2, as can be observed in the RMSE3 graph compared to RMSE2: in RMSE3 graph data clusters near 0.125°, while the graph RMSE2 shows larger deviations. 
 
-From the set values, we expect in 5 noisier correction than in 4, and a significant offset. It is relevant to notice the effect of a high $f_c$ (1.0675Hz in 5 against 0.4549Hz in 4): the offset almost immediately reaches its max amplitude.  
+Both results 3 and 4, with the respective RMSE graphs, confirm our previous observations and support the explanation proposed earlier: higher $f_c$ means slower offset buildup, with a noisier result (note, in 4, higher spikes due to higher Gaussian noise standard deviation).
 
-In test 6, the correction is not acceptable: due to a very low $f_c$ (the lowest in the simulation), noise is remarkably suppressed, but correction drifts away reaching an amplitude approximately 1.7X the ground truth.  
+From the set values, we expect a noisier correction in test 5 than in test 4, and a significant offset. It is relevant to notice the effect of high $f_c$ (1.0675 Hz in 5 against 0.4549 Hz in 4): the offset almost immediately reaches its max amplitude.  
+
+In test 6, the correction is not acceptable: due to a very low $f_c$ (the lowest in the simulation), noise is remarkably suppressed, but the correction drifts away reaching an amplitude approximately 1.7 times the ground truth.  
 
 
 
