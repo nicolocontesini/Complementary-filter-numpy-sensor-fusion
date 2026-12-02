@@ -231,7 +231,7 @@ Most common applications
 
 • Signal and Audio Processing: Splits signals into complementary frequency bands (such as power- or delay-complementary filter pairs) for crossover networks and sub-band processing.
  
-Among everyday applications, a notable one is in inertial navigation systems. Everytime the GPS signal is lost (think of a car travelling inside a tunnel), an IMU (if installed) is capable of reconstructing the trajectory, rather than simply leaving a straight line between the two ends of the tunnel. A Complementary filter, though, is not the most accurate solution: for example, it cannot perform auto-correction, differently from the Kalman filter which, though the computation of a weight (the Kalman Gain) within each cycle, is able to assign greater weight to the prediction than to the measurement itself (or vice-versa, accoridng to the resulting covariance matrix). 
+Among everyday applications, a notable one is in inertial navigation systems. Everytime the GPS signal is lost (think of a car travelling inside a tunnel), an IMU (if installed) is capable of reconstructing the trajectory, rather than simply leaving a straight line between the two ends of the tunnel. A Complementary filter, though, is not the most accurate solution: for example, it cannot perform auto-correction, differently from the Kalman filter which, though the computation of a weight (the Kalman Gain) within each cycle, is able to assign greater weight to the prediction than to the measurement itself (or vice-versa, according to the resulting covariance matrix). 
 The blending of these two algorithms is called CFK: a Kalman filter is used to estimate the gyroscope bias, and the complementary filter is then used for attitude estimation [4]. 
 
 
